@@ -1,4 +1,4 @@
-# Python
+# Python AI Microservice
 __pycache__/
 *.py[cod]
 *$py.class
@@ -6,12 +6,21 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+chroma_db/
+eval/results/
+*.log
+
+# Node.js / Express / React
+node_modules/
+.npm-cache/
+dist/
+backend/data/
+*.sqlite
+*.sqlite-*
+npm-debug.log*
 
 # Environment & secrets
 .env
 .env.local
-
-# Local vector store & generated eval outputs
-chroma_db/
-eval/results/
-*.log
+.env.*
+!.env.example
