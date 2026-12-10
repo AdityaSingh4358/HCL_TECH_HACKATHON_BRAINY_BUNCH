@@ -1,10 +1,26 @@
+# Python AI Microservice
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+chroma_db/
+eval/results/
+*.log
+
+# Node.js / Express / React
 node_modules/
 .npm-cache/
 dist/
-.env
-.env.*
-!.env.example
 backend/data/
 *.sqlite
 *.sqlite-*
 npm-debug.log*
+
+# Environment & secrets
+.env
+.env.local
+.env.*
+!.env.example

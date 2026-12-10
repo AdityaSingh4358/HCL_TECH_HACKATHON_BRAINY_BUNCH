@@ -1,0 +1,111 @@
+{
+  "taxonomy_version": "1.0.0",
+  "categories": {
+    "Network": [
+      "VPN",
+      "DNS / Firewall",
+      "Wi-Fi / LAN",
+      "Routing / Switching",
+      "Network Latency"
+    ],
+    "Hardware": [
+      "Workstation",
+      "Storage / Disk",
+      "Peripheral",
+      "OS / Driver",
+      "Power / Docking"
+    ],
+    "Software": [
+      "Application Error",
+      "Performance",
+      "Deployment / Config",
+      "Integration",
+      "License / Install"
+    ],
+    "Access Management": [
+      "Password Reset",
+      "MFA",
+      "Account Lockout",
+      "Role / Permissions",
+      "SSO"
+    ],
+    "Email": [
+      "Outlook / Client",
+      "Mail Delivery",
+      "Calendar / Sync",
+      "Distribution List",
+      "Mailbox Quota"
+    ],
+    "Database": [
+      "Connection Pool",
+      "Query Performance",
+      "Replication / Backup",
+      "Schema / Migration",
+      "Locking / Deadlock"
+    ],
+    "Security": [
+      "Endpoint Alert",
+      "Certificate / TLS",
+      "Phishing / Suspicious",
+      "Vulnerability / Patch",
+      "Privileged Access"
+    ],
+    "Other": [
+      "General Inquiry",
+      "Other"
+    ]
+  },
+  "priorities": [
+    "Critical",
+    "High",
+    "Medium",
+    "Low"
+  ],
+  "priority_matrix": [
+    {
+      "business_impact": "Enterprise",
+      "urgency": "High",
+      "priority": "Critical"
+    },
+    {
+      "business_impact": "Enterprise",
+      "urgency": "Medium",
+      "priority": "Critical"
+    },
+    {
+      "business_impact": "Enterprise",
+      "urgency": "Low",
+      "priority": "High"
+    },
+    {
+      "business_impact": "Department",
+      "urgency": "High",
+      "priority": "Critical"
+    },
+    {
+      "business_impact": "Department",
+      "urgency": "Medium",
+      "priority": "High"
+    },
+    {
+      "business_impact": "Department",
+      "urgency": "Low",
+      "priority": "Medium"
+    },
+    {
+      "business_impact": "Individual",
+      "urgency": "High",
+      "priority": "High"
+    },
+    {
+      "business_impact": "Individual",
+      "urgency": "Medium",
+      "priority": "Medium"
+    },
+    {
+      "business_impact": "Individual",
+      "urgency": "Low",
+      "priority": "Low"
+    }
+  ]
+}
