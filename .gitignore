@@ -1,0 +1,10 @@
+node_modules/
+.npm-cache/
+dist/
+.env
+.env.*
+!.env.example
+backend/data/
+*.sqlite
+*.sqlite-*
+npm-debug.log*
