@@ -1,0 +1,2048 @@
+{
+  "generated_at": "2026-12-10T09:25:57.220804Z",
+  "historical_dataset": "data\\historical_tickets.json",
+  "historical_index_count": 200,
+  "evaluation_dataset": "data\\evaluation_dataset.json",
+  "evaluation_sample_size": 40,
+  "groq_model": "llama-3.3-70b-versatile",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "llm_stages_executed": false,
+  "dimensions": {
+    "1_classification_quality": {
+      "executed": false,
+      "reason": "GROQ_API_KEY not configured or --live-groq not enabled; classification metrics not fabricated.",
+      "sample_size": 40
+    },
+    "2_duplicate_retrieval_quality": {
+      "executed": true,
+      "retrieval_sample_size": 32,
+      "duplicate_eval_sample_size": 32,
+      "precision_at_1": 0.6562,
+      "precision_at_3": 0.3125,
+      "precision_at_5": 0.1875,
+      "recall_at_1": 0.6562,
+      "recall_at_3": 0.9375,
+      "recall_at_5": 0.9375,
+      "mrr": 0.7969,
+      "duplicate_candidate_precision": 0.1887,
+      "duplicate_candidate_recall": 1.0,
+      "duplicate_tp": 20,
+      "duplicate_fp": 86,
+      "duplicate_fn": 0,
+      "acl_leak_count": 0
+    },
+    "3_resolution_usefulness": {
+      "executed": false,
+      "reason": "GROQ_API_KEY not configured or --live-groq not enabled."
+    },
+    "4_confidence_and_fallback": {
+      "executed": false,
+      "reason": "GROQ_API_KEY not configured or --live-groq not enabled."
+    },
+    "5_traceability": {
+      "executed": false,
+      "reason": "GROQ_API_KEY not configured or --live-groq not enabled."
+    }
+  },
+  "latency": {
+    "retrieval_mean_ms": 21.58,
+    "retrieval_p95_ms": 25.69,
+    "mttr_note": "AI pipeline latency measures compute processing time only. MTTR is computed by the Express application backend using ticket creation and resolution timestamps (FR-09)."
+  },
+  "observed_errors": [
+    "EVAL-005: expected relevant ['HIST-0009'] at rank 1, got ['HIST-0010', 'HIST-0009', 'HIST-0012']",
+    "EVAL-008: expected relevant ['HIST-0017'] at rank 1, got ['HIST-0018', 'HIST-0017', 'HIST-0020']",
+    "EVAL-009: expected relevant ['HIST-0021'] at rank 1, got ['HIST-0022', 'HIST-0021', 'HIST-0023']",
+    "EVAL-014: expected relevant ['HIST-0033'] at rank 1, got ['HIST-0034', 'HIST-0033', 'HIST-0036']",
+    "EVAL-017: expected relevant ['HIST-0041'] at rank 1, got ['HIST-0042', 'HIST-0041', 'HIST-0044']",
+    "EVAL-018: expected relevant ['HIST-0045'] at rank 1, got ['HIST-0046', 'HIST-0045', 'HIST-0048']",
+    "EVAL-023: expected relevant ['HIST-0057'] at rank 1, got ['HIST-0058', 'HIST-0057', 'HIST-0060']",
+    "EVAL-024: expected relevant ['HIST-0061'] at rank 1, got ['HIST-0062', 'HIST-0061', 'HIST-0063']",
+    "EVAL-029: expected relevant ['HIST-0077'] at rank 1, got ['HIST-0078', 'HIST-0077', 'HIST-0080']",
+    "EVAL-032: expected relevant ['HIST-0197'] at rank 1, got ['HIST-0085', 'HIST-0127', 'HIST-0169']",
+    "EVAL-033: expected relevant ['HIST-0198'] at rank 1, got ['HIST-0170', 'HIST-0086', 'HIST-0128']"
+  ],
+  "limitations": [
+    "Datasets are synthetic and de-identified; real enterprise ticket noise and phrasing diversity may differ.",
+    "When GROQ_API_KEY is not set, LLM-dependent dimensions (classification, RAG usefulness, live traceability) are reported as unexecuted rather than fabricated.",
+    "AI latency is not MTTR; MTTR requires Express backend ticket creation and resolution timestamps."
+  ],
+  "cases": [
+    {
+      "ticket_id": "EVAL-001",
+      "case_type": "access_restricted",
+      "title": "L1 Request: Need procedure to rotate compromised VPN HSM signing key",
+      "access_scope": [
+        "internal-it"
+      ],
+      "expected": {
+        "category": "Security",
+        "subcategory": "Certificate / TLS",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": true
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0004",
+            "title": "Company VPN fails to connect on Windows 11 due to expired machine certificate",
+            "similarity_score": 0.5516,
+            "is_duplicate_candidate": false,
+            "resolution": "Run certutil -pulse on corporate network or renew machine VPN certificate from internal CA."
+          },
+          {
+            "ticket_id": "HIST-0076",
+            "title": "Public TLS certificate expired on customer documentation portal",
+            "similarity_score": 0.519,
+            "is_duplicate_candidate": false,
+            "resolution": "Renew TLS certificate via DigiCert portal and update DNS-01 automation credentials."
+          },
+          {
+            "ticket_id": "HIST-0001",
+            "title": "Company VPN fails to connect with Error 809 after Windows 11 update",
+            "similarity_score": 0.4785,
+            "is_duplicate_candidate": false,
+            "resolution": "Restore NAT-T registry key to value 2, restart IKEEXT service, and verify Company VPN connection."
+          }
+        ],
+        "filtered_out_by_access_count": 4,
+        "retrieval_latency_ms": 48.52
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-002",
+      "case_type": "duplicate",
+      "title": "Windows 11 endpoint unable to connect to Company VPN showing Error 809",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Network",
+        "subcategory": "VPN",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [
+          "HIST-0001"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0001"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0001",
+            "title": "Company VPN fails to connect with Error 809 after Windows 11 update",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Restore NAT-T registry key to value 2, restart IKEEXT service, and verify Company VPN connection."
+          },
+          {
+            "ticket_id": "HIST-0002",
+            "title": "VPN Error 809 blocking remote connection on patched Windows 11 laptop",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Restore NAT-T registry key to value 2, restart IKEEXT service, and verify Company VPN connection."
+          },
+          {
+            "ticket_id": "HIST-0003",
+            "title": "IKEv2 VPN tunnel drops immediately on Windows 11 home router NAT",
+            "similarity_score": 0.9716,
+            "is_duplicate_candidate": true,
+            "resolution": "Restore NAT-T registry key to value 2, restart IKEEXT service, and verify Company VPN connection."
+          }
+        ],
+        "filtered_out_by_access_count": 1,
+        "retrieval_latency_ms": 25.69
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-003",
+      "case_type": "duplicate",
+      "title": "Employees on Floor 4 Wi-Fi receive NXDOMAIN on internal.corp.internal",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Network",
+        "subcategory": "DNS / Firewall",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0005"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0005"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0005",
+            "title": "Internal *.corp.internal hostnames fail with NXDOMAIN on Floor 4 Wi-Fi",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Update DHCP option 006 on VLAN 40 to active internal DNS servers and renew client DHCP leases."
+          },
+          {
+            "ticket_id": "HIST-0006",
+            "title": "Floor 4 wireless users getting NXDOMAIN for internal corporate portals",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Update DHCP option 006 on VLAN 40 to active internal DNS servers and renew client DHCP leases."
+          },
+          {
+            "ticket_id": "HIST-0007",
+            "title": "Branch office Wi-Fi fails split-DNS lookup for intranet portal",
+            "similarity_score": 0.9865,
+            "is_duplicate_candidate": true,
+            "resolution": "Update DHCP option 006 on VLAN 40 to active internal DNS servers and renew client DHCP leases."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 23.91
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-004",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: Floor 4 users get NXDOMAIN because local Windows DNS Client cache is corrupted",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Network",
+        "subcategory": "DNS / Firewall",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0008"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0008",
+            "title": "Floor 4 users get NXDOMAIN because local Windows DNS Client cache is corrupted",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Execute ipconfig /flushdns and restart Dnscache service on affected endpoints."
+          },
+          {
+            "ticket_id": "HIST-0006",
+            "title": "Floor 4 wireless users getting NXDOMAIN for internal corporate portals",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Update DHCP option 006 on VLAN 40 to active internal DNS servers and renew client DHCP leases."
+          },
+          {
+            "ticket_id": "HIST-0005",
+            "title": "Internal *.corp.internal hostnames fail with NXDOMAIN on Floor 4 Wi-Fi",
+            "similarity_score": 0.9864,
+            "is_duplicate_candidate": true,
+            "resolution": "Update DHCP option 006 on VLAN 40 to active internal DNS servers and renew client DHCP leases."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 22.87
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-005",
+      "case_type": "duplicate",
+      "title": "Building B network suffering heavy packet loss and VoIP audio drops",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Network",
+        "subcategory": "Routing / Switching",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0009"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0009"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0010",
+            "title": "Building B experiencing severe VoIP jitter and 18% uplink packet loss",
+            "similarity_score": 0.9891,
+            "is_duplicate_candidate": true,
+            "resolution": "Fail over traffic to redundant port-channel member and replace faulty SFP+ optics on Te1/0/1."
+          },
+          {
+            "ticket_id": "HIST-0009",
+            "title": "High packet loss and 400ms latency across Building B distribution switch",
+            "similarity_score": 0.9275,
+            "is_duplicate_candidate": true,
+            "resolution": "Fail over traffic to redundant port-channel member and replace faulty SFP+ optics on Te1/0/1."
+          },
+          {
+            "ticket_id": "HIST-0012",
+            "title": "Building B VoIP jitter and latency caused by asymmetric BGP routing loop",
+            "similarity_score": 0.8673,
+            "is_duplicate_candidate": true,
+            "resolution": "Restore standard BGP local-preference policy on edge router and clear soft BGP sessions."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 19.14
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-006",
+      "case_type": "duplicate",
+      "title": "Developer workstation SSD at 0 bytes free after Docker WSL2 bloat",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Hardware",
+        "subcategory": "Storage / Disk",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [
+          "HIST-0013"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0013"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0013",
+            "title": "Developer laptop NVMe drive critically full due to WSL2 ext4.vhdx growth",
+            "similarity_score": 0.9741,
+            "is_duplicate_candidate": true,
+            "resolution": "Prune unused Docker images/volumes, shut down WSL, and compact ext4.vhdx via Optimize-VHD."
+          },
+          {
+            "ticket_id": "HIST-0016",
+            "title": "Developer workstation C: drive full from runaway Windows CBS log files",
+            "similarity_score": 0.9201,
+            "is_duplicate_candidate": true,
+            "resolution": "Stop TrustedInstaller service, clear archived CBS logs, and run DISM /RestoreHealth."
+          },
+          {
+            "ticket_id": "HIST-0014",
+            "title": "Workstation disk space exhausted by growing WSL2 virtual disk",
+            "similarity_score": 0.8985,
+            "is_duplicate_candidate": true,
+            "resolution": "Prune unused Docker images/volumes, shut down WSL, and compact ext4.vhdx via Optimize-VHD."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 23.11
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-007",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: Developer workstation C: drive full from runaway Windows CBS log files",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Hardware",
+        "subcategory": "Storage / Disk",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [
+          "HIST-0016"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0016",
+            "title": "Developer workstation C: drive full from runaway Windows CBS log files",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Stop TrustedInstaller service, clear archived CBS logs, and run DISM /RestoreHealth."
+          },
+          {
+            "ticket_id": "HIST-0014",
+            "title": "Workstation disk space exhausted by growing WSL2 virtual disk",
+            "similarity_score": 0.9581,
+            "is_duplicate_candidate": true,
+            "resolution": "Prune unused Docker images/volumes, shut down WSL, and compact ext4.vhdx via Optimize-VHD."
+          },
+          {
+            "ticket_id": "HIST-0013",
+            "title": "Developer laptop NVMe drive critically full due to WSL2 ext4.vhdx growth",
+            "similarity_score": 0.9373,
+            "is_duplicate_candidate": true,
+            "resolution": "Prune unused Docker images/volumes, shut down WSL, and compact ext4.vhdx via Optimize-VHD."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 21.96
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-008",
+      "case_type": "duplicate",
+      "title": "Dual DisplayPort screens keep disconnecting on Dell Thunderbolt dock",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Hardware",
+        "subcategory": "Power / Docking",
+        "priority": "Low",
+        "relevant_historical_ticket_ids": [
+          "HIST-0017"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0017"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0018",
+            "title": "Dell Latitude monitors keep blinking off on USB-C dock",
+            "similarity_score": 0.9527,
+            "is_duplicate_candidate": true,
+            "resolution": "Update Dell Thunderbolt NVM firmware and docking station firmware, then power-cycle dock."
+          },
+          {
+            "ticket_id": "HIST-0017",
+            "title": "Dual external monitors flicker and disconnect on Thunderbolt docking station",
+            "similarity_score": 0.922,
+            "is_duplicate_candidate": true,
+            "resolution": "Update Dell Thunderbolt NVM firmware and docking station firmware, then power-cycle dock."
+          },
+          {
+            "ticket_id": "HIST-0020",
+            "title": "Dual monitors flicker on Thunderbolt dock due to damaged USB-C cable",
+            "similarity_score": 0.8553,
+            "is_duplicate_candidate": true,
+            "resolution": "Replace passive cable with certified active Thunderbolt 4 cable."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 21.0
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-009",
+      "case_type": "duplicate",
+      "title": "Corporate MacBook shows Battery Service Recommended with raised trackpad",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Hardware",
+        "subcategory": "Workstation",
+        "priority": "High",
+        "relevant_historical_ticket_ids": [
+          "HIST-0021"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0021"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0022",
+            "title": "Swollen battery lifting trackpad on corporate MacBook Pro",
+            "similarity_score": 0.9839,
+            "is_duplicate_candidate": true,
+            "resolution": "Power off laptop immediately, arrange loaner device, and dispatch hardware replacement RMA."
+          },
+          {
+            "ticket_id": "HIST-0021",
+            "title": "MacBook Pro thermal throttling and battery swelling warning",
+            "similarity_score": 0.9141,
+            "is_duplicate_candidate": true,
+            "resolution": "Power off laptop immediately, arrange loaner device, and dispatch hardware replacement RMA."
+          },
+          {
+            "ticket_id": "HIST-0023",
+            "title": "Workstation laptop shuts down unexpectedly at 35% battery charge",
+            "similarity_score": 0.6518,
+            "is_duplicate_candidate": false,
+            "resolution": "Power off laptop immediately, arrange loaner device, and dispatch hardware replacement RMA."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 19.73
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-010",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: MacBook Pro fan noise and CPU throttling caused by blocked intake vents",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Hardware",
+        "subcategory": "Workstation",
+        "priority": "High",
+        "relevant_historical_ticket_ids": [
+          "HIST-0024"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0024",
+            "title": "MacBook Pro fan noise and CPU throttling caused by blocked intake vents",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Clean cooling vents with compressed air and rebuild Spotlight index via mdutil -E."
+          },
+          {
+            "ticket_id": "HIST-0021",
+            "title": "MacBook Pro thermal throttling and battery swelling warning",
+            "similarity_score": 0.7349,
+            "is_duplicate_candidate": false,
+            "resolution": "Power off laptop immediately, arrange loaner device, and dispatch hardware replacement RMA."
+          },
+          {
+            "ticket_id": "HIST-0022",
+            "title": "Swollen battery lifting trackpad on corporate MacBook Pro",
+            "similarity_score": 0.524,
+            "is_duplicate_candidate": false,
+            "resolution": "Power off laptop immediately, arrange loaner device, and dispatch hardware replacement RMA."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 21.12
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-011",
+      "case_type": "duplicate",
+      "title": "Finance users hit HTTP 502 Bad Gateway exporting big FinBill PDFs",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Software",
+        "subcategory": "Performance",
+        "priority": "High",
+        "relevant_historical_ticket_ids": [
+          "HIST-0025"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0025"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0025",
+            "title": "FinBill Web returns HTTP 502 Bad Gateway when exporting large PDF invoices",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Increase Nginx proxy_read_timeout to 120s for /api/invoices/export and move export to async queue."
+          },
+          {
+            "ticket_id": "HIST-0028",
+            "title": "FinBill Web returns HTTP 502 due to OOMKill on reporting container",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Raise container memory limit to 2Gi and close Chromium browser context after each PDF job."
+          },
+          {
+            "ticket_id": "HIST-0026",
+            "title": "Billing Portal throws 502 error on monthly invoice PDF download",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Increase Nginx proxy_read_timeout to 120s for /api/invoices/export and move export to async queue."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.95
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-012",
+      "case_type": "duplicate",
+      "title": "SAP GUI crashes at startup with CLR20r3 error after .NET patch",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Software",
+        "subcategory": "Application Error",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0029"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0029"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0029",
+            "title": "SAP GUI crashes with SAPLogon runtime error after .NET desktop update",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Deploy updated SAP GUI patch level 5 and repair .NET Desktop Runtime x86/x64 packages."
+          },
+          {
+            "ticket_id": "HIST-0030",
+            "title": "SAPLogon throws CLR20r3 crash immediately at startup on Windows 11",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Deploy updated SAP GUI patch level 5 and repair .NET Desktop Runtime x86/x64 packages."
+          },
+          {
+            "ticket_id": "HIST-0031",
+            "title": "ERP desktop client freezes on splash screen after Windows patch",
+            "similarity_score": 0.9061,
+            "is_duplicate_candidate": true,
+            "resolution": "Deploy updated SAP GUI patch level 5 and repair .NET Desktop Runtime x86/x64 packages."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 21.94
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-013",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: SAP GUI crashes on launch",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Software",
+        "subcategory": "Application Error",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0032"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0032",
+            "title": "SAP GUI crashes on launch due to corrupted local user saplogon.ini",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Back up and replace user's saplogon.ini from central enterprise configuration share."
+          },
+          {
+            "ticket_id": "HIST-0029",
+            "title": "SAP GUI crashes with SAPLogon runtime error after .NET desktop update",
+            "similarity_score": 0.9516,
+            "is_duplicate_candidate": true,
+            "resolution": "Deploy updated SAP GUI patch level 5 and repair .NET Desktop Runtime x86/x64 packages."
+          },
+          {
+            "ticket_id": "HIST-0031",
+            "title": "ERP desktop client freezes on splash screen after Windows patch",
+            "similarity_score": 0.9262,
+            "is_duplicate_candidate": true,
+            "resolution": "Deploy updated SAP GUI patch level 5 and repair .NET Desktop Runtime x86/x64 packages."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 17.84
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-014",
+      "case_type": "duplicate",
+      "title": "Employees blocked from HRIS Portal seeing SAML Invalid Signature",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Software",
+        "subcategory": "Integration",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0033"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0033"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0034",
+            "title": "All staff blocked from HRIS Portal with SAML signature mismatch",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Upload new IdP SAML X.509 signing certificate into HRIS SSO metadata and test login."
+          },
+          {
+            "ticket_id": "HIST-0033",
+            "title": "HRIS Portal SAML login fails with Invalid Signature error for all users",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Upload new IdP SAML X.509 signing certificate into HRIS SSO metadata and test login."
+          },
+          {
+            "ticket_id": "HIST-0036",
+            "title": "HRIS Portal SAML login fails due to 6-minute server clock skew",
+            "similarity_score": 0.9156,
+            "is_duplicate_candidate": true,
+            "resolution": "Restart chronyd/ntpd to resynchronize system clock and verify SAML assertion timestamps."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.9
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-015",
+      "case_type": "duplicate",
+      "title": "User got a new phone and Okta Verify push prompt never arrives",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Access Management",
+        "subcategory": "MFA",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [
+          "HIST-0037"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0037"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0037",
+            "title": "Okta Verify MFA push notifications not arriving on newly replaced phone",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Verify user identity via manager/HR callback, reset Okta Verify factor, and re-enroll new phone."
+          },
+          {
+            "ticket_id": "HIST-0038",
+            "title": "New phone does not receive Okta Verify push during SSO login",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Verify user identity via manager/HR callback, reset Okta Verify factor, and re-enroll new phone."
+          },
+          {
+            "ticket_id": "HIST-0040",
+            "title": "Okta Verify push not arriving due to corporate firewall blocking APNs/FCM",
+            "similarity_score": 0.8978,
+            "is_duplicate_candidate": true,
+            "resolution": "Permit APNs and FCM outbound ports on guest wireless firewall policy."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.17
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-016",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: Okta Verify push not arriving",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Access Management",
+        "subcategory": "MFA",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [
+          "HIST-0040"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0040",
+            "title": "Okta Verify push not arriving due to corporate firewall blocking APNs/FCM",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Permit APNs and FCM outbound ports on guest wireless firewall policy."
+          },
+          {
+            "ticket_id": "HIST-0037",
+            "title": "Okta Verify MFA push notifications not arriving on newly replaced phone",
+            "similarity_score": 0.9629,
+            "is_duplicate_candidate": true,
+            "resolution": "Verify user identity via manager/HR callback, reset Okta Verify factor, and re-enroll new phone."
+          },
+          {
+            "ticket_id": "HIST-0038",
+            "title": "New phone does not receive Okta Verify push during SSO login",
+            "similarity_score": 0.959,
+            "is_duplicate_candidate": true,
+            "resolution": "Verify user identity via manager/HR callback, reset Okta Verify factor, and re-enroll new phone."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 21.19
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-017",
+      "case_type": "duplicate",
+      "title": "Domain account keeps locking itself every 5 minutes after password reset",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Access Management",
+        "subcategory": "Account Lockout",
+        "priority": "High",
+        "relevant_historical_ticket_ids": [
+          "HIST-0041"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0041"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0042",
+            "title": "AD account keeps locking out every few minutes post password reset",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Trace caller workstation via Domain Controller Event ID 4740, clear Windows Credential Manager, and update mobile mail password."
+          },
+          {
+            "ticket_id": "HIST-0041",
+            "title": "Active Directory account locks repeatedly every 5 minutes after password change",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Trace caller workstation via Domain Controller Event ID 4740, clear Windows Credential Manager, and update mobile mail password."
+          },
+          {
+            "ticket_id": "HIST-0044",
+            "title": "AD account locks every 5 minutes due to password-spraying from external proxy",
+            "similarity_score": 0.9673,
+            "is_duplicate_candidate": true,
+            "resolution": "Enable Extranet Smart Lockout on ADFS/Entra and block offending source IPs in WAF."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.35
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-018",
+      "case_type": "duplicate",
+      "title": "New developer sees AccessDeniedException on Staging CloudWatch logs",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Access Management",
+        "subcategory": "Role / Permissions",
+        "priority": "Low",
+        "relevant_historical_ticket_ids": [
+          "HIST-0045"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0045"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0046",
+            "title": "Engineer cannot view Staging CloudWatch logs due to AccessDenied",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Confirm manager approval in ticket and add user to okta-aws-staging-readonly AD group."
+          },
+          {
+            "ticket_id": "HIST-0045",
+            "title": "New backend engineer missing ReadOnly role in AWS Staging account",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Confirm manager approval in ticket and add user to okta-aws-staging-readonly AD group."
+          },
+          {
+            "ticket_id": "HIST-0048",
+            "title": "Engineer gets AccessDenied in Staging due to SCP region restriction",
+            "similarity_score": 0.8419,
+            "is_duplicate_candidate": true,
+            "resolution": "Instruct engineer to switch AWS Console/CLI region to approved ap-south-1 region."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.69
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-019",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: Engineer gets AccessDenied in Staging",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Access Management",
+        "subcategory": "Role / Permissions",
+        "priority": "Low",
+        "relevant_historical_ticket_ids": [
+          "HIST-0048"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0048",
+            "title": "Engineer gets AccessDenied in Staging due to SCP region restriction",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Instruct engineer to switch AWS Console/CLI region to approved ap-south-1 region."
+          },
+          {
+            "ticket_id": "HIST-0045",
+            "title": "New backend engineer missing ReadOnly role in AWS Staging account",
+            "similarity_score": 0.9144,
+            "is_duplicate_candidate": true,
+            "resolution": "Confirm manager approval in ticket and add user to okta-aws-staging-readonly AD group."
+          },
+          {
+            "ticket_id": "HIST-0046",
+            "title": "Engineer cannot view Staging CloudWatch logs due to AccessDenied",
+            "similarity_score": 0.8558,
+            "is_duplicate_candidate": true,
+            "resolution": "Confirm manager approval in ticket and add user to okta-aws-staging-readonly AD group."
+          }
+        ],
+        "filtered_out_by_access_count": 1,
+        "retrieval_latency_ms": 19.97
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-020",
+      "case_type": "duplicate",
+      "title": "Outlook status bar says Need Password and login popup flashes blank",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Email",
+        "subcategory": "Outlook / Client",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [
+          "HIST-0049"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0049"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0049",
+            "title": "Outlook desktop stuck on Need Password prompt and fails Modern Auth",
+            "similarity_score": 0.9645,
+            "is_duplicate_candidate": true,
+            "resolution": "Close Outlook, clear Office entries in Credential Manager, delete %LOCALAPPDATA%\\Microsoft\\IdentityCache, and re-authenticate."
+          },
+          {
+            "ticket_id": "HIST-0050",
+            "title": "Microsoft Outlook keeps showing Need Password with blank login popup",
+            "similarity_score": 0.9627,
+            "is_duplicate_candidate": true,
+            "resolution": "Close Outlook, clear Office entries in Credential Manager, delete %LOCALAPPDATA%\\Microsoft\\IdentityCache, and re-authenticate."
+          },
+          {
+            "ticket_id": "HIST-0051",
+            "title": "Outlook Mac failing OAuth token refresh after password change",
+            "similarity_score": 0.8513,
+            "is_duplicate_candidate": true,
+            "resolution": "Close Outlook, clear Office entries in Credential Manager, delete %LOCALAPPDATA%\\Microsoft\\IdentityCache, and re-authenticate."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 19.09
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-021",
+      "case_type": "duplicate",
+      "title": "CRM billing emails bouncing back with NDR 550 5.7.26 unauthenticated",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Email",
+        "subcategory": "Mail Delivery",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0053"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0053"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0053",
+            "title": "Automated billing notifications bouncing with 550 5.7.26 SPF/DKIM failure",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Add CRM relay include mechanism to DNS SPF record and enable 2048-bit DKIM selector."
+          },
+          {
+            "ticket_id": "HIST-0054",
+            "title": "Customer invoice emails bouncing with 550 5.7.26 SPF failure",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Add CRM relay include mechanism to DNS SPF record and enable 2048-bit DKIM selector."
+          },
+          {
+            "ticket_id": "HIST-0056",
+            "title": "Outbound emails bouncing with 550 5.7.26 due to compromised relay throttling",
+            "similarity_score": 0.8212,
+            "is_duplicate_candidate": true,
+            "resolution": "Halt runaway test batch, request delisting, and enforce per-tenant outbound rate limits."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 21.76
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-022",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: Outbound emails bouncing with 550 5.7.26",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Email",
+        "subcategory": "Mail Delivery",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0056"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0056",
+            "title": "Outbound emails bouncing with 550 5.7.26 due to compromised relay throttling",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Halt runaway test batch, request delisting, and enforce per-tenant outbound rate limits."
+          },
+          {
+            "ticket_id": "HIST-0053",
+            "title": "Automated billing notifications bouncing with 550 5.7.26 SPF/DKIM failure",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Add CRM relay include mechanism to DNS SPF record and enable 2048-bit DKIM selector."
+          },
+          {
+            "ticket_id": "HIST-0054",
+            "title": "Customer invoice emails bouncing with 550 5.7.26 SPF failure",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Add CRM relay include mechanism to DNS SPF record and enable 2048-bit DKIM selector."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 19.42
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-023",
+      "case_type": "duplicate",
+      "title": "Executive assistant gets permission denied editing shared calendar",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Email",
+        "subcategory": "Calendar / Sync",
+        "priority": "Low",
+        "relevant_historical_ticket_ids": [
+          "HIST-0057"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0057"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0058",
+            "title": "Outlook delegate blocked from editing executive shared calendar",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Remove and re-add Editor delegate permissions via Set-MailboxFolderPermission and reset Outlook cached folders."
+          },
+          {
+            "ticket_id": "HIST-0057",
+            "title": "Executive assistant receives permissions error updating shared delegate calendar",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Remove and re-add Editor delegate permissions via Set-MailboxFolderPermission and reset Outlook cached folders."
+          },
+          {
+            "ticket_id": "HIST-0060",
+            "title": "Assistant cannot edit shared calendar because Turn On Shared Calendar Improvements is off",
+            "similarity_score": 0.9786,
+            "is_duplicate_candidate": true,
+            "resolution": "Enable REST Shared Calendar Improvements in Outlook Account Settings and restart client."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 19.09
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-024",
+      "case_type": "duplicate",
+      "title": "OrderAPI reporting SQLAlchemy QueuePool limit reached during batch job",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Database",
+        "subcategory": "Connection Pool",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0061"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0061"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0062",
+            "title": "OrderAPI staging failing with SQLAlchemy QueuePool exhaustion",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Wrap DB session lifecycle in async context manager and restart OrderAPI pods to clear leaked connections."
+          },
+          {
+            "ticket_id": "HIST-0061",
+            "title": "PostgreSQL QueuePool limit reached errors crashing OrderAPI pods",
+            "similarity_score": 0.9834,
+            "is_duplicate_candidate": true,
+            "resolution": "Wrap DB session lifecycle in async context manager and restart OrderAPI pods to clear leaked connections."
+          },
+          {
+            "ticket_id": "HIST-0063",
+            "title": "Inventory microservice hitting HikariCP connection pool timeout",
+            "similarity_score": 0.8431,
+            "is_duplicate_candidate": true,
+            "resolution": "Wrap DB session lifecycle in async context manager and restart OrderAPI pods to clear leaked connections."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 21.8
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-025",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: OrderAPI throws database connection timeout",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Database",
+        "subcategory": "Connection Pool",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0064"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0064",
+            "title": "OrderAPI throws database connection timeout due to PostgreSQL max_connections limit",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Terminate idle ETL connections, route ETL to read replica via PgBouncer, and cap per-role connections."
+          },
+          {
+            "ticket_id": "HIST-0063",
+            "title": "Inventory microservice hitting HikariCP connection pool timeout",
+            "similarity_score": 0.8416,
+            "is_duplicate_candidate": true,
+            "resolution": "Wrap DB session lifecycle in async context manager and restart OrderAPI pods to clear leaked connections."
+          },
+          {
+            "ticket_id": "HIST-0061",
+            "title": "PostgreSQL QueuePool limit reached errors crashing OrderAPI pods",
+            "similarity_score": 0.8278,
+            "is_duplicate_candidate": true,
+            "resolution": "Wrap DB session lifecycle in async context manager and restart OrderAPI pods to clear leaked connections."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 23.08
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-026",
+      "case_type": "duplicate",
+      "title": "BillingDB CPU spiked to 95% with invoice queries taking 14 seconds",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Database",
+        "subcategory": "Query Performance",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0065"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0065"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0065",
+            "title": "Invoice search query latency spiked from 40ms to 14s on BillingDB",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Create composite index CONCURRENTLY on invoices(tenant_id, status, created_at) and run ANALYZE."
+          },
+          {
+            "ticket_id": "HIST-0066",
+            "title": "BillingDB CPU at 95% due to 14s sequential scan on invoices table",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Create composite index CONCURRENTLY on invoices(tenant_id, status, created_at) and run ANALYZE."
+          },
+          {
+            "ticket_id": "HIST-0067",
+            "title": "Reporting query doing full table scan on audit_events table",
+            "similarity_score": 0.8538,
+            "is_duplicate_candidate": true,
+            "resolution": "Create composite index CONCURRENTLY on invoices(tenant_id, status, created_at) and run ANALYZE."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 22.77
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-027",
+      "case_type": "duplicate",
+      "title": "BI dashboards stale as PostgreSQL read replica lags by 25 minutes",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Database",
+        "subcategory": "Replication / Backup",
+        "priority": "High",
+        "relevant_historical_ticket_ids": [
+          "HIST-0069"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0069"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0069",
+            "title": "PostgreSQL read replica lagging 25 minutes behind primary during nightly load",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Enable hot_standby_feedback or route heavy long-running BI exports to dedicated snapshot instance."
+          },
+          {
+            "ticket_id": "HIST-0070",
+            "title": "Analytics read replica falling 25 minutes behind primary DB",
+            "similarity_score": 0.9416,
+            "is_duplicate_candidate": true,
+            "resolution": "Enable hot_standby_feedback or route heavy long-running BI exports to dedicated snapshot instance."
+          },
+          {
+            "ticket_id": "HIST-0072",
+            "title": "Read replica lagging 25 minutes due to saturated network interface on standby",
+            "similarity_score": 0.8697,
+            "is_duplicate_candidate": true,
+            "resolution": "Throttle backup bandwidth with --max-rate and schedule backups off-peak."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 23.47
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-028",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: Read replica lagging 25 minutes",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Database",
+        "subcategory": "Replication / Backup",
+        "priority": "High",
+        "relevant_historical_ticket_ids": [
+          "HIST-0072"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0072",
+            "title": "Read replica lagging 25 minutes due to saturated network interface on standby",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Throttle backup bandwidth with --max-rate and schedule backups off-peak."
+          },
+          {
+            "ticket_id": "HIST-0070",
+            "title": "Analytics read replica falling 25 minutes behind primary DB",
+            "similarity_score": 0.9749,
+            "is_duplicate_candidate": true,
+            "resolution": "Enable hot_standby_feedback or route heavy long-running BI exports to dedicated snapshot instance."
+          },
+          {
+            "ticket_id": "HIST-0069",
+            "title": "PostgreSQL read replica lagging 25 minutes behind primary during nightly load",
+            "similarity_score": 0.9248,
+            "is_duplicate_candidate": true,
+            "resolution": "Enable hot_standby_feedback or route heavy long-running BI exports to dedicated snapshot instance."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.59
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-029",
+      "case_type": "duplicate",
+      "title": "Multiple Finance users got fake HR email asking to verify Okta login",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Security",
+        "subcategory": "Phishing / Suspicious",
+        "priority": "Critical",
+        "relevant_historical_ticket_ids": [
+          "HIST-0077"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0077"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0078",
+            "title": "Finance team targeted by fake HR Okta credential phishing campaign",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Purge matching emails across all mailboxes via Defender Threat Explorer, block lookalike domain, and reset passwords for any clickers."
+          },
+          {
+            "ticket_id": "HIST-0077",
+            "title": "Employees received spoofed payroll MFA reset phishing email",
+            "similarity_score": 0.9699,
+            "is_duplicate_candidate": true,
+            "resolution": "Purge matching emails across all mailboxes via Defender Threat Explorer, block lookalike domain, and reset passwords for any clickers."
+          },
+          {
+            "ticket_id": "HIST-0080",
+            "title": "Legitimate HR vendor email flagged as phishing due to missing SPF record",
+            "similarity_score": 0.7609,
+            "is_duplicate_candidate": false,
+            "resolution": "Verify vendor header authenticity out-of-band and advise vendor to fix SPF; avoid broad allowlist."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.74
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-030",
+      "case_type": "duplicate",
+      "title": "CrowdStrike quarantined our signed internal Python CI build binary",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Security",
+        "subcategory": "Endpoint Alert",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [
+          "HIST-0081"
+        ],
+        "expected_duplicate_ids": [
+          "HIST-0081"
+        ],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0081",
+            "title": "CrowdStrike Falcon quarantined signed internal Python build wheel tool",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Inspect SHA-256 hash in Falcon console, sign internal build artifact with corporate code-signing cert, and release quarantine."
+          },
+          {
+            "ticket_id": "HIST-0082",
+            "title": "EDR Falcon blocking developer local build binary as suspicious packer",
+            "similarity_score": 0.9742,
+            "is_duplicate_candidate": true,
+            "resolution": "Inspect SHA-256 hash in Falcon console, sign internal build artifact with corporate code-signing cert, and release quarantine."
+          },
+          {
+            "ticket_id": "HIST-0084",
+            "title": "CrowdStrike Falcon quarantined unknown PowerShell downloader from Downloads folder",
+            "similarity_score": 0.7864,
+            "is_duplicate_candidate": false,
+            "resolution": "Keep host network-contained in Falcon, collect forensic triage package, and reimage endpoint."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 19.53
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-031",
+      "case_type": "symptom_diff_root_cause",
+      "title": "Investigating root cause: CrowdStrike Falcon quarantined unknown PowerShell downloader from Downloads folder",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Security",
+        "subcategory": "Endpoint Alert",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [
+          "HIST-0084"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0084",
+            "title": "CrowdStrike Falcon quarantined unknown PowerShell downloader from Downloads folder",
+            "similarity_score": 1.0,
+            "is_duplicate_candidate": true,
+            "resolution": "Keep host network-contained in Falcon, collect forensic triage package, and reimage endpoint."
+          },
+          {
+            "ticket_id": "HIST-0082",
+            "title": "EDR Falcon blocking developer local build binary as suspicious packer",
+            "similarity_score": 0.8563,
+            "is_duplicate_candidate": true,
+            "resolution": "Inspect SHA-256 hash in Falcon console, sign internal build artifact with corporate code-signing cert, and release quarantine."
+          },
+          {
+            "ticket_id": "HIST-0083",
+            "title": "Endpoint antivirus flagged internal PowerShell deployment script",
+            "similarity_score": 0.8429,
+            "is_duplicate_candidate": true,
+            "resolution": "Inspect SHA-256 hash in Falcon console, sign internal build artifact with corporate code-signing cert, and release quarantine."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.21
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-032",
+      "case_type": "semantic_match",
+      "title": "Need assistance with SD-WAN Gateway: High RTT 210ms",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Network",
+        "subcategory": "Network Latency",
+        "priority": "High",
+        "relevant_historical_ticket_ids": [
+          "HIST-0197"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0085",
+            "title": "High RTT to cloud ERP over backup LTE circuit (HQ Floor 1 batch 1)",
+            "similarity_score": 0.8478,
+            "is_duplicate_candidate": true,
+            "resolution": "Fail back SD-WAN primary fiber link after ISP clears line noise."
+          },
+          {
+            "ticket_id": "HIST-0127",
+            "title": "High RTT to cloud ERP over backup LTE circuit (HQ Floor 1 batch 4)",
+            "similarity_score": 0.8433,
+            "is_duplicate_candidate": true,
+            "resolution": "Fail back SD-WAN primary fiber link after ISP clears line noise."
+          },
+          {
+            "ticket_id": "HIST-0169",
+            "title": "High RTT to cloud ERP over backup LTE circuit (HQ Floor 1 batch 7)",
+            "similarity_score": 0.8377,
+            "is_duplicate_candidate": true,
+            "resolution": "Fail back SD-WAN primary fiber link after ISP clears line noise."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 21.14
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-033",
+      "case_type": "semantic_match",
+      "title": "Need assistance with Cisco ISE: Captive portal not loading",
+      "access_scope": [
+        "internal-it",
+        "public"
+      ],
+      "expected": {
+        "category": "Network",
+        "subcategory": "Wi-Fi / LAN",
+        "priority": "Low",
+        "relevant_historical_ticket_ids": [
+          "HIST-0198"
+        ],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": false
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0170",
+            "title": "Visitor laptop fails captive portal redirect on Guest Wi-Fi (HQ Floor 3 batch 7)",
+            "similarity_score": 0.864,
+            "is_duplicate_candidate": true,
+            "resolution": "Direct guest to clear HSTS cache or browse to captive portal URL."
+          },
+          {
+            "ticket_id": "HIST-0086",
+            "title": "Visitor laptop fails captive portal redirect on Guest Wi-Fi (HQ Floor 3 batch 1)",
+            "similarity_score": 0.8628,
+            "is_duplicate_candidate": true,
+            "resolution": "Direct guest to clear HSTS cache or browse to captive portal URL."
+          },
+          {
+            "ticket_id": "HIST-0128",
+            "title": "Visitor laptop fails captive portal redirect on Guest Wi-Fi (HQ Floor 3 batch 4)",
+            "similarity_score": 0.859,
+            "is_duplicate_candidate": true,
+            "resolution": "Direct guest to clear HSTS cache or browse to captive portal URL."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 21.76
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-034",
+      "case_type": "insufficient_evidence",
+      "title": "System feels weird since Monday",
+      "access_scope": [
+        "internal-it"
+      ],
+      "expected": {
+        "category": "Other",
+        "subcategory": "Other",
+        "priority": "Low",
+        "relevant_historical_ticket_ids": [],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": true
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0036",
+            "title": "HRIS Portal SAML login fails due to 6-minute server clock skew",
+            "similarity_score": 0.4293,
+            "is_duplicate_candidate": false,
+            "resolution": "Restart chronyd/ntpd to resynchronize system clock and verify SAML assertion timestamps."
+          },
+          {
+            "ticket_id": "HIST-0156",
+            "title": "Visitor laptop fails captive portal redirect on Guest Wi-Fi (Austin Hub batch 6)",
+            "similarity_score": 0.4151,
+            "is_duplicate_candidate": false,
+            "resolution": "Direct guest to clear HSTS cache or browse to captive portal URL."
+          },
+          {
+            "ticket_id": "HIST-0170",
+            "title": "Visitor laptop fails captive portal redirect on Guest Wi-Fi (HQ Floor 3 batch 7)",
+            "similarity_score": 0.4143,
+            "is_duplicate_candidate": false,
+            "resolution": "Direct guest to clear HSTS cache or browse to captive portal URL."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.5
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-035",
+      "case_type": "insufficient_evidence",
+      "title": "Urgent help needed on internal tool",
+      "access_scope": [
+        "internal-it"
+      ],
+      "expected": {
+        "category": "Other",
+        "subcategory": "Other",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": true
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0029",
+            "title": "SAP GUI crashes with SAPLogon runtime error after .NET desktop update",
+            "similarity_score": 0.387,
+            "is_duplicate_candidate": false,
+            "resolution": "Deploy updated SAP GUI patch level 5 and repair .NET Desktop Runtime x86/x64 packages."
+          },
+          {
+            "ticket_id": "HIST-0032",
+            "title": "SAP GUI crashes on launch due to corrupted local user saplogon.ini",
+            "similarity_score": 0.3804,
+            "is_duplicate_candidate": false,
+            "resolution": "Back up and replace user's saplogon.ini from central enterprise configuration share."
+          },
+          {
+            "ticket_id": "HIST-0076",
+            "title": "Public TLS certificate expired on customer documentation portal",
+            "similarity_score": 0.3731,
+            "is_duplicate_candidate": false,
+            "resolution": "Renew TLS certificate via DigiCert portal and update DNS-01 automation credentials."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 18.69
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-036",
+      "case_type": "insufficient_evidence",
+      "title": "Custom QuantumCad plugin crash",
+      "access_scope": [
+        "internal-it"
+      ],
+      "expected": {
+        "category": "Software",
+        "subcategory": "Application Error",
+        "priority": "Medium",
+        "relevant_historical_ticket_ids": [],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": true
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0032",
+            "title": "SAP GUI crashes on launch due to corrupted local user saplogon.ini",
+            "similarity_score": 0.2916,
+            "is_duplicate_candidate": false,
+            "resolution": "Back up and replace user's saplogon.ini from central enterprise configuration share."
+          },
+          {
+            "ticket_id": "HIST-0082",
+            "title": "EDR Falcon blocking developer local build binary as suspicious packer",
+            "similarity_score": 0.2812,
+            "is_duplicate_candidate": false,
+            "resolution": "Inspect SHA-256 hash in Falcon console, sign internal build artifact with corporate code-signing cert, and release quarantine."
+          },
+          {
+            "ticket_id": "HIST-0081",
+            "title": "CrowdStrike Falcon quarantined signed internal Python build wheel tool",
+            "similarity_score": 0.274,
+            "is_duplicate_candidate": false,
+            "resolution": "Inspect SHA-256 hash in Falcon console, sign internal build artifact with corporate code-signing cert, and release quarantine."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.49
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-037",
+      "case_type": "insufficient_evidence",
+      "title": "Something broke in the office",
+      "access_scope": [
+        "internal-it"
+      ],
+      "expected": {
+        "category": "Other",
+        "subcategory": "Other",
+        "priority": "Low",
+        "relevant_historical_ticket_ids": [],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": true
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0122",
+            "title": "Shared support mailbox stopped receiving tickets at 50 GB quota (HQ Floor 3 batch 3)",
+            "similarity_score": 0.4001,
+            "is_duplicate_candidate": false,
+            "resolution": "Enable Exchange Online auto-expanding archive and purge retention holds."
+          },
+          {
+            "ticket_id": "HIST-0146",
+            "title": "JetBrains PyCharm Professional license expired for contractor (HQ Floor 3 batch 5)",
+            "similarity_score": 0.3983,
+            "is_duplicate_candidate": false,
+            "resolution": "Verify manager approval and assign seat in JetBrains License Vault."
+          },
+          {
+            "ticket_id": "HIST-0104",
+            "title": "JetBrains PyCharm Professional license expired for contractor (HQ Floor 3 batch 2)",
+            "similarity_score": 0.3972,
+            "is_duplicate_candidate": false,
+            "resolution": "Verify manager approval and assign seat in JetBrains License Vault."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.57
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-038",
+      "case_type": "insufficient_evidence",
+      "title": "Legacy mainframe AS/400 tape spool jam",
+      "access_scope": [
+        "internal-it"
+      ],
+      "expected": {
+        "category": "Hardware",
+        "subcategory": "Peripheral",
+        "priority": "High",
+        "relevant_historical_ticket_ids": [],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": true
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0185",
+            "title": "Floor 2 LaserJet reports Fuser Error 50.2 and halts print queue (EU-West Cloud batch 8)",
+            "similarity_score": 0.421,
+            "is_duplicate_candidate": false,
+            "resolution": "Power-cycle printer once; replace fuser assembly kit on Floor 2."
+          },
+          {
+            "ticket_id": "HIST-0101",
+            "title": "Floor 2 LaserJet reports Fuser Error 50.2 and halts print queue (EU-West Cloud batch 2)",
+            "similarity_score": 0.4157,
+            "is_duplicate_candidate": false,
+            "resolution": "Power-cycle printer once; replace fuser assembly kit on Floor 2."
+          },
+          {
+            "ticket_id": "HIST-0143",
+            "title": "Floor 2 LaserJet reports Fuser Error 50.2 and halts print queue (EU-West Cloud batch 5)",
+            "similarity_score": 0.4148,
+            "is_duplicate_candidate": false,
+            "resolution": "Power-cycle printer once; replace fuser assembly kit on Floor 2."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 20.9
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-039",
+      "case_type": "insufficient_evidence",
+      "title": "Unknown SaaS vendor webhook 422",
+      "access_scope": [
+        "internal-it"
+      ],
+      "expected": {
+        "category": "Software",
+        "subcategory": "Integration",
+        "priority": "Low",
+        "relevant_historical_ticket_ids": [],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": true
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0045",
+            "title": "New backend engineer missing ReadOnly role in AWS Staging account",
+            "similarity_score": 0.4016,
+            "is_duplicate_candidate": false,
+            "resolution": "Confirm manager approval in ticket and add user to okta-aws-staging-readonly AD group."
+          },
+          {
+            "ticket_id": "HIST-0131",
+            "title": "Staging API returns 413 Payload Too Large on document upload (EU-West Cloud batch 4)",
+            "similarity_score": 0.3569,
+            "is_duplicate_candidate": false,
+            "resolution": "Set nginx.ingress.kubernetes.io/proxy-body-size to 15m."
+          },
+          {
+            "ticket_id": "HIST-0117",
+            "title": "Staging API returns 413 Payload Too Large on document upload (Remote VPN batch 3)",
+            "similarity_score": 0.3552,
+            "is_duplicate_candidate": false,
+            "resolution": "Set nginx.ingress.kubernetes.io/proxy-body-size to 15m."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 19.07
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    },
+    {
+      "ticket_id": "EVAL-040",
+      "case_type": "insufficient_evidence",
+      "title": "Intermittent freeze on badge reader",
+      "access_scope": [
+        "internal-it"
+      ],
+      "expected": {
+        "category": "Hardware",
+        "subcategory": "Peripheral",
+        "priority": "Low",
+        "relevant_historical_ticket_ids": [],
+        "expected_duplicate_ids": [],
+        "insufficient_evidence": true
+      },
+      "actual_retrieval": {
+        "top_matches": [
+          {
+            "ticket_id": "HIST-0069",
+            "title": "PostgreSQL read replica lagging 25 minutes behind primary during nightly load",
+            "similarity_score": 0.4379,
+            "is_duplicate_candidate": false,
+            "resolution": "Enable hot_standby_feedback or route heavy long-running BI exports to dedicated snapshot instance."
+          },
+          {
+            "ticket_id": "HIST-0070",
+            "title": "Analytics read replica falling 25 minutes behind primary DB",
+            "similarity_score": 0.3938,
+            "is_duplicate_candidate": false,
+            "resolution": "Enable hot_standby_feedback or route heavy long-running BI exports to dedicated snapshot instance."
+          },
+          {
+            "ticket_id": "HIST-0067",
+            "title": "Reporting query doing full table scan on audit_events table",
+            "similarity_score": 0.3776,
+            "is_duplicate_candidate": false,
+            "resolution": "Create composite index CONCURRENTLY on invoices(tenant_id, status, created_at) and run ANALYZE."
+          }
+        ],
+        "filtered_out_by_access_count": 0,
+        "retrieval_latency_ms": 17.39
+      },
+      "actual_ai": {
+        "status": "not_executed_missing_groq_api_key"
+      }
+    }
+  ]
+}
