@@ -12,8 +12,8 @@ flowchart LR
 
 | Layer | Responsibility |
 | --- | --- |
-| React and Tailwind CSS | Ticket workflow, evidence and low-confidence states, analyst feedback, search and filtering, audit views, and dashboards. The current shell displays application readiness. |
-| Node.js and Express | Authenticates users with expiring SQLite-backed bearer sessions and enforces ticket ownership and analyst queue access. Implements ticket intake, retrieval, status updates, and manual resolution. AI analysis, feedback, audit history and MTTR endpoints are planned. |
+| React and Tailwind CSS | Provides login, role-gated workspaces, a ticket list and read-only details, and service status. The same-origin API client restores the current session through Express and handles expired credentials. |
+| Node.js and Express | Authenticates users with expiring SQLite-backed bearer sessions and enforces ticket ownership and analyst queue access. Implements ticket intake, AI analysis, search, filtering, status updates, resolution, feedback, audit history, and scoped analytics. |
 | SQLite and `better-sqlite3` | Stores users, tickets, historical references, analysis snapshots, feedback, audit events, and resolutions. Opening the database applies the schema migration, enables foreign keys, and enables write-ahead logging for file-backed databases. |
 | External FastAPI | The teammate owns Python, LangChain orchestration, Groq inference, Hugging Face embeddings, and ChromaDB retrieval. The application integrates through HTTP JSON. |
 
@@ -27,8 +27,9 @@ frontend/
     main.jsx                 React entry point
     App.jsx                  Application shell
     styles.css               Tailwind entry and base styles
-    features/system-status/  Readiness display
+    features/                Login, authorized ticket views, and service status
 backend/
+  services/aiService.js      Allowlisted and redacted request client
   src/
     server.js                Configuration, SQLite startup, and HTTP listener
     app.js                   Express app factory and routes
@@ -43,16 +44,17 @@ Add frontend features under `frontend/src/features/`. Add backend route, service
 ## Database records and timestamps
 
 - Ticket status changes, analyses, feedback, and resolutions are written with their audit events in the same transaction. Analysis snapshots preserve the complete validated request and result, including classification, evidence, confidence, review state, and mock provenance. Ranked historical matches also have reference rows for lookup.
+- A stable ticket trace ID links audit events. Feedback stores the analysis ID and version it reviewed. Analysts can retrieve the audit timeline within their ticket scope. The audit API returns event summaries and references, while free-text content stays in its source records.
 - All timestamps use UTC with milliseconds. A ticket records its creation time and first recommendation time. Each ready analysis records when its recommendation became available. Its resolution record supplies `resolved_at` and a `manual` or `ai_assisted` mode. An assisted resolution links to a ready analysis on the same ticket. A manual resolution has no selected analysis.
 
-## Planned REST integration
+## Ticket and analysis flow
 
 1. React submits a ticket to Express. Express verifies the user's access and stores the ticket with its creation timestamp.
-2. The Express adapter validates the authorized ticket fields and sends them to `POST /analyze`. `AI_SERVICE_URL` supplies the base URL. The [API contract](docs/API_CONTRACT.md) defines payloads, confidence states, source evidence, failure handling, and local mock configuration.
-3. Express stores the analysis with its source evidence and recommendation timestamp. React displays classification and confidence, ranked matches, evidence excerpts and rationale, resolution paths, and any human-review or escalation state.
-4. Express records feedback against the reviewed match or recommendation and captures the eventual resolution timestamp for the audit and MTTR dashboard.
+2. Express makes a time-limited claim in SQLite to prevent duplicate attempts, then validates and sends the redacted ticket fields to `POST /analyze`. `AI_SERVICE_URL` supplies the base URL. The [API contract](docs/API_CONTRACT.md) defines payloads, confidence states, source evidence, failure handling, and local mock configuration.
+3. Express stores the validated result, returns it for display, and records a timestamp when recommendations are present. If the upstream request fails, the saved ticket stays available with a review state. Analysts can manually resolve tickets through the existing API.
+4. Analysts can record feedback, inspect audit history, and record whether a resolution used an AI recommendation. Analytics compare the two modes using actual resolution durations and report measured FastAPI latency separately.
 
-Apply authorization to ticket access and returned evidence, including exports. The integration must preserve allowed source identifiers and define how the AI service scopes retrieval to authorized data. Keep upstream failures distinct from legitimate low-confidence analysis so analysts can understand why a recommendation is unavailable. Persist the ticket independently of the AI call so an upstream outage does not interrupt intake once that workflow is implemented.
+Express checks ticket access before submitting or returning analysis. The Python service should retrieve evidence from a corpus approved for ticket readers. If the corpus later includes restricted sources, the shared contract must carry the required retrieval scope before those sources can be used.
 
 ## Local runtime
 

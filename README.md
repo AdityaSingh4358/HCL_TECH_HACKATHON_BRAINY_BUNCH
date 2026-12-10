@@ -2,7 +2,7 @@
 
 Built by Brainy Bunch for the HCLTech Future Ready AI Engineer Hackathon.
 
-ResolveIQ is an Intelligent IT Ticket Analysis and Resolution Assistant for the HCLTech Future Ready AI Engineer Hackathon. This initial scaffold runs a React status page, an Express API, and a local SQLite connection. The prototype's broader requirements are listed in [PROJECT_SPEC.md](PROJECT_SPEC.md).
+ResolveIQ is an Intelligent IT Ticket Analysis and Resolution Assistant for the HCLTech Future Ready AI Engineer Hackathon. The React frontend provides employee and analyst workspaces backed by Express and SQLite. See [PROJECT_SPEC.md](PROJECT_SPEC.md) for the prototype requirements.
 
 ## Local setup
 
@@ -26,7 +26,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open `http://127.0.0.1:5173`. From `frontend/`, `npm run build` writes the production bundle to `dist/`. From `backend/`, `npm start` runs Express without watch mode.
+Open `http://127.0.0.1:5173` and sign in with a provisioned employee or analyst account. Employees can select **New ticket** or use **My tickets** to track requests. Analysts use **Ticket queue** for ticket workflows and **Analytics** to review ticket counts, feedback, and resolution performance. Choose **Simulated demo** in Analytics to view labelled fixture metrics. From `frontend/`, `npm run build` writes the production bundle to `dist/`. From `backend/`, `npm start` runs Express without watch mode.
 
 ## Configuration and health checks
 
@@ -42,7 +42,7 @@ Open `http://127.0.0.1:5173`. From `frontend/`, `npm run build` writes the produ
 
 Use `SQLITE_PATH=:memory:` for an ephemeral run. If the backend's port changes, update `API_PROXY_TARGET` to match.
 
-For local AI fixtures set `AI_MODE=mock` and `NODE_ENV=development` in `backend/.env`. Automated tests can use `NODE_ENV=test`. Run `npm test` from `backend/` to check the contract examples, mode restrictions, and upstream error handling. See the [API contract](docs/API_CONTRACT.md) for the adapter interface and planned ticket routes.
+For local AI fixtures set `AI_MODE=mock` and `NODE_ENV=development` in `backend/.env`. Automated tests can use `NODE_ENV=test`. Ticket submission saves the ticket before attempting AI analysis. If the upstream service fails, the submission still returns the ticket with a `needs_review` state. Run `npm test` from `backend/` to check this workflow with mock and failure cases. See the [API contract](docs/API_CONTRACT.md) for request formats and retry behavior.
 
 | Request | Expected result |
 | --- | --- |
@@ -52,7 +52,7 @@ For local AI fixtures set `AI_MODE=mock` and `NODE_ENV=development` in `backend/
 
 ## Architecture and trade-offs
 
-React calls Express through a same-origin `/api` proxy. Express owns application state in SQLite and will call the teammate's standalone FastAPI service over REST. This setup supports local development with one database file and a separate AI process. The initial health checks cover the application and SQLite, so developers can start both application packages independently of the AI service. See [ARCHITECTURE.md](ARCHITECTURE.md) for boundaries and the planned integration flow.
+React calls Express through a same-origin `/api` proxy. Express owns application state in SQLite and calls the teammate's standalone FastAPI service over REST. Health checks cover the application and SQLite, so both application packages can start independently of FastAPI. See [ARCHITECTURE.md](ARCHITECTURE.md) for boundaries and the ticket analysis flow.
 
 ## Application database
 

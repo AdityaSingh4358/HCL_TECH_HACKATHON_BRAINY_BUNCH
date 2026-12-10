@@ -30,7 +30,7 @@ function setup(t) {
 
 test('initialization creates application and session tables, enforces foreign keys, and installs indexes', (t) => {
   const { database, repository } = setup(t);
-  assert.equal(database.pragma('user_version', { simple: true }), 2);
+  assert.equal(database.pragma('user_version', { simple: true }), 5);
   assert.equal(database.pragma('foreign_keys', { simple: true }), 1);
   assert.equal(database.prepare("SELECT count(*) AS count FROM sqlite_schema WHERE type='table'").get().count, 8);
   assert(database.pragma('index_list(tickets)').some(({ name }) => name === 'tickets_status_created_idx'));
@@ -76,20 +76,30 @@ test('analysis snapshots preserve evidence, scores, historical ranking, and the 
     { code: 'SQLITE_CONSTRAINT_CHECK' });
 
   const laterId = repository.saveAnalysis({ ...analysis, createdAt: '2026-01-01T09:06:00.000Z' });
+  assert.equal(snapshot.version, 1);
+  assert.equal(repository.getAnalysis(laterId).version, 2);
   assert.equal(repository.getTicket(ticketId).recommended_at, analyzedAt);
   assert.equal(repository.getAnalysis(laterId).recommended_at, '2026-01-01T09:06:00.000Z');
 });
 
-test('analyst feedback belongs to the selected analysis and writes audit history', (t) => {
-  const { repository, actor, ticketId, analysis } = setup(t);
+test('analyst feedback belongs to the selected analysis version and writes audit history', (t) => {
+  const { database, repository, actor, ticketId, analysis } = setup(t);
   const analysisId = repository.saveAnalysis(analysis);
   const feedback = { ticketId, analysisId, analystId: actor, targetType: 'recommendation',
     targetId: recommendation.id, decision: 'useful', createdAt: analyzedAt };
   assert.throws(() => repository.recordFeedback({ ...feedback, targetId: 'unrelated' }), /does not belong/);
   assert.throws(() => repository.recordFeedback({ ...feedback, ticketId: 'other' }), /does not belong/);
   const id = repository.recordFeedback(feedback);
-  assert.equal(repository.listFeedback(analysisId)[0].id, id);
-  assert.equal(repository.listAudit(ticketId)[0].details.decision, 'useful');
+  const laterId = repository.saveAnalysis({ ...analysis, createdAt: '2026-01-01T09:06:00.000Z' });
+  const row = repository.listFeedback(analysisId)[0];
+  assert.deepEqual([row.id, row.ticket_id, row.analysis_version], [id, ticketId, 1]);
+  assert.equal(repository.getAnalysis(laterId).version, 2);
+  assert.throws(() => database.prepare('UPDATE analyst_feedback SET analysis_version = 2 WHERE id = ?').run(id),
+    { code: 'SQLITE_CONSTRAINT_FOREIGNKEY' });
+  const event = repository.listAudit(ticketId).find(({ action }) => action === 'feedback_recorded');
+  assert.equal(event.details.decision, 'useful');
+  assert.equal(event.trace_id, repository.getTicket(ticketId).trace_id);
+  assert.equal(event.analysis_version, 1);
 });
 
 test('manual and AI-assisted resolutions record UTC time and enforce valid ownership and ordering', (t) => {

@@ -4,6 +4,8 @@
 
 Express calls `POST http://localhost:8000/analyze` with `Content-Type: application/json` and `Accept: application/json`. The configured local base URL defaults to `http://127.0.0.1:8000`. Express appends `/analyze` to that base. This version defines the JSON fields for the FastAPI implementation. The executable validators are [`analysisRequestSchema` and `analysisResponseSchema`](../backend/src/ai/schemas.js).
 
+The [application client](../backend/services/aiService.js) sends the saved ticket ID, title, description, symptoms, affected service, and available application or environment values. It excludes account fields, assignment group, and arbitrary ticket metadata. Best-effort redaction removes recognizable credentials, authorization and cookie headers, emails, IPv4 addresses, common phone formats, and URLs from the allowed text fields. Express preserves the original ticket and stores the exact redacted request and validated AI response in the analysis snapshot. The FastAPI deployment must use an approved corpus whose evidence can be shown to authorized readers of the ticket.
+
 ### Request body
 
 | Field | Type | Required |
@@ -106,7 +108,7 @@ FastAPI can use its standard `422` response for invalid request data and non-`20
 
 ## Browser to Express
 
-The browser sends and receives JSON over the same-origin `/api` path. Authentication, ticket creation, listing, detail, status changes, and manual resolution are implemented. AI analysis, feedback, audit history, and MTTR analytics are defined for later implementation.
+The browser sends and receives JSON over the same-origin `/api` path. Authentication, ticket creation, listing, detail, status changes, AI analysis, analyst feedback, audit history, resolution, and MTTR analytics are implemented.
 
 ### Authentication and access
 
@@ -122,21 +124,65 @@ Send `Authorization: Bearer <token>` on every authenticated request. Employees c
 
 | Method and path | Request | Success |
 | --- | --- | --- |
-| `POST /api/tickets` | Employee role. Required `title` and `description`, with optional `symptoms`, `affectedService`, `application`, `assignmentGroup`, and `environment`. | `201` with the stored ticket, server-set `createdAt` and `createdBy`, and a `Location` header. The initial status is `open`. |
-| `GET /api/tickets/:ticketId` | Ticket ID in the path. | `200` with ticket details, current status, and resolution summary when available. |
-| `POST /api/tickets/:ticketId/analysis` | Ticket ID in the path. Express reads the saved ticket and builds the authorized upstream request. | `201` with `analysisId`, `ticketId`, `analyzedAt`, and the adapter envelope described below. |
-| `POST /api/tickets/:ticketId/feedback` | `analysisId`, `targetType` (`match` or `recommendation`), `targetId`, `decision` (`useful`, `incorrect`, or `unresolved`), and optional `comment`. | `201` with the recorded review. Express verifies that the target belongs to the analysis and ticket. |
-| `GET /api/tickets` | Optional `q`, `application`, `category`, `status`, `assignmentGroup`, `environment`, `from`, `to`, `limit`, and `cursor`. `q` searches title and description. `limit` defaults to `25` and accepts `1` to `100`. | `200` with `{ items, nextCursor }`. Send `nextCursor` with the same filters to fetch the next page. `nextCursor` is `null` when results are exhausted. |
+| `POST /api/tickets` | Employee role. Required `title` and `description`, with optional `symptoms`, `affectedService`, `application`, `assignmentGroup`, `environment`, and `businessImpact` (up to 2,000 characters). Send an optional `Idempotency-Key` header for safe retries. | `201` with the stored ticket, server-set `createdAt` and `createdBy`, a `Location` header, and employee-visible analysis status. The ticket is created even if AI analysis fails. Replaying the same key and normalized body returns `200` with the existing ticket. |
+| `GET /api/tickets/:ticketId` | Ticket ID in the path. | `200` with ticket details, current ticket and analysis states, and analysis and resolution data when available. |
+| `POST /api/tickets/:ticketId/analysis` | Bearer session with ticket access. Takes the ticket ID in the path and reads data from the saved ticket. | `201` for a new result, `200` for a saved result, or `202` while another attempt is in progress. A result includes `analysisId`, `analysisVersion`, `ticketId`, `analyzedAt`, `recommendedAt`, and the adapter envelope. |
+| `POST /api/tickets/:ticketId/feedback` | Analyst role. Send `analysisId`, `targetType` (`match` or `recommendation`), `targetId`, `decision` (`useful`, `incorrect`, or `unresolved`, case insensitive), and an optional `comment` of up to 2,000 characters. | `201` with the stored feedback, including `ticketId`, `traceId`, `analysisId`, `analysisVersion`, `targetType`, `targetId`, `analystId`, `decision`, `comment`, and `createdAt`. |
+| `GET /api/tickets` | Bearer session with optional search, filter, sort, and pagination parameters described below. | `200` with `{ items, nextCursor }`. Only tickets in the caller's scope are included. Each item includes the ticket and analysis states. |
 | `PATCH /api/tickets/:ticketId/status` | Analyst role and `{ status }` with `open` or `in_progress`. | `200` with the updated ticket. A resolved ticket returns `409`. |
-| `POST /api/tickets/:ticketId/resolution` | Analyst role and `{ resolutionSummary }`. | `201` with `{ id, ticketId, mode, resolutionSummary, resolvedAt }`. Express records `manual` mode and sets the ticket status to `resolved`. A repeated resolution returns `409`. |
-| `GET /api/tickets/:ticketId/audit` | Ticket ID in the path and optional `limit` and `cursor`. | `200` with `{ items, nextCursor }`. Authorized entries cover the analysis input, classification, evidence, recommendation, and reviewer decisions. |
-| `GET /api/analytics/mttr` | Optional `from` and `to` covering resolution time. | `200` with assisted and manual baseline sample counts and mean resolution durations in seconds. An empty cohort has a count of `0` and a `null` mean. |
+| `POST /api/tickets/:ticketId/resolution` | Analyst role and `{ resolutionSummary }`. Use `{ resolutionSummary, mode: "ai_assisted", analysisId }` when the analyst used a ready recommendation for that ticket. | `201` with `id`, `ticketId`, `mode`, `resolutionSummary`, `resolvedAt`, and `analysisId` for assisted resolutions. Defaults to `manual` mode. A repeated resolution returns `409`. |
+| `GET /api/tickets/:ticketId/audit` | Analyst role. Ticket ID in the path and optional `limit` and `cursor`. `limit` defaults to `25` and accepts `1` to `100`. | `200` with `{ traceId, items, nextCursor }`. Send `nextCursor` to retrieve the next page. |
+| `GET /api/analytics/mttr` | Analyst role. Optional `dataset`, `from`, and `to` covering resolution time. | `200` with manual and AI-assisted sample counts and mean resolution times in seconds, and the percentage change relative to the manual baseline. |
+| `GET /api/analytics/summary` | Analyst role. Optional `dataset`, `from`, and `to`. | `200` with ticket counts, distributions, feedback, AI latency, and an `mttr` comparison. |
 
-Ticket IDs, analysis IDs, and feedback target IDs are opaque application identifiers. Use UTC timestamps in ISO 8601 format. Date filters use an inclusive `from` and an exclusive `to`. Ticket search filters the creation timestamp and returns newest tickets first. Audit history returns newest events first. Both use stable ordering with the record ID as a tie-breaker.
+Ticket IDs, analysis IDs, and feedback target IDs are opaque application identifiers. Use UTC timestamps in ISO 8601 format. Audit history returns newest events first, with the record ID as the tie-breaker.
 
-MTTR measures elapsed time from `createdAt` to `resolvedAt` for resolved tickets in each cohort. Express records `recommendedAt` separately when it saves a recommendation. Evaluation defines the assisted and manual cohorts. A human resolving an AI-assisted ticket still counts as assisted under that assignment. Exclude synthetic mock results from measured evaluation cohorts.
+Employees can view the submission and recorded resolution of their own tickets. For employee requests, any returned `analysis.result` contains only `status`. Full analysis snapshots, historical matches, recommendations, and evidence are available to authorized analysts. `businessImpact` stays on the application ticket and is excluded from the FastAPI request.
 
-Application errors use `{ error: { code, message } }`. Validation errors may include a `details` array with field messages. The API returns `400` for malformed input, `401` for unauthenticated requests, `403` when a role cannot perform an operation, `404` for missing or inaccessible tickets, and `409` for state conflicts. For AI analysis, use `502` for a failed or invalid upstream response and `504` for an upstream timeout. A valid low-confidence result follows the normal analysis response and includes the review or escalation state. Persisted tickets remain available after upstream failures.
+### Ticket search (FR-07)
+
+| Parameters | Behavior |
+| --- | --- |
+| `q` | Literal substring search over ticket ID, title, and description. SQLite ignores ASCII letter case. |
+| `category`, `subcategory`, `priority`, `application`, `assignmentGroup`, `affectedService`, `environment` | Exact matches against the corresponding fields. Combine filters to narrow results. |
+| `status` | `open`, `in_progress`, or `resolved`. |
+| `from`, `to` | Ticket creation date range with inclusive `from` and exclusive `to`. Accepts timestamps with a UTC offset or `YYYY-MM-DD` at midnight UTC. For March 10 only, use `from=2026-03-10&to=2026-03-11`. |
+| `sortBy`, `sortOrder` | Sort by `createdAt` (default), `title`, `priority`, or `status`, with `desc` (default) or `asc`. Titles and priority labels are ordered as case-insensitive text. Tickets without an assigned priority appear last in both directions. Ticket IDs break ties in the selected direction. |
+| `limit`, `cursor` | `limit` defaults to `25` and accepts `1` to `100`. Send the returned `nextCursor` with the same filters and sorting to request the next page. |
+| `includeFilterOptions=true` | Analyst role. Adds scoped distinct values under `filterOptions` for application, category, priority, assignment group, and environment. Options come from the analyst's visible queue before applying search filters. |
+
+Example request
+
+```http
+GET /api/tickets?q=remote&category=Access&subcategory=VPN&priority=P2&status=open&sortBy=createdAt&sortOrder=desc&limit=10
+```
+
+If no authorized records match, the API returns `{ "items": [], "nextCursor": null }`.
+
+Analyst list items include the latest overall `confidence`, `potentialDuplicateCount`, and an `isSynthetic` flag. A historical match becomes a potential duplicate at a similarity score of `0.80` or greater. Analyst analysis details include `potentialDuplicateThreshold` for consistent highlighting. The dashboard flags `needs_review` analyses as escalated for manual attention.
+
+### Ticket analysis state
+
+`analysisStatus` is `not_requested`, `in_progress`, `recommendation_ready`, or `needs_review`. Ticket responses include `analysisErrorCode`, which is `null` for valid results, and ticket details include `analysis`, which is `null` until a result is saved. Both a valid low-confidence result and an upstream failure can require review. For a valid result, inspect `analysis.result.review`. For a failure, inspect `analysisErrorCode` and use the manual workflow or retry the saved ticket with `POST /api/tickets/:ticketId/analysis`. An interrupted attempt shows `needs_review` with `AI_INTERRUPTED` when its claim expires. Express records `recommendedAt` only when a validated recommendation is saved.
+
+Use a new `Idempotency-Key` for each new ticket submission and reuse it for network retries. Keys are scoped to the submitting employee. They accept up to 128 letters, digits, underscores, hyphens, periods, or colons. Reusing a key with different ticket fields returns `409`. An upstream failure during submission returns `201` because the ticket was created. An explicit analysis attempt surfaces an upstream failure as `502` or `504` after the ticket has been marked for review.
+
+### Analyst feedback and audit history
+
+For a match, use the historical match's `ticketId` as `targetId`. For a recommendation, use its `id`. Express derives the analyst from the session and the version from the saved analysis. Versions start at `1` per ticket. A missing or cross-ticket analysis returns `404`, and a target absent from that analysis returns `400`.
+
+Audit entries include `id`, `ticketId`, `traceId`, `actorId`, `action`, `createdAt`, an allowlisted `details` object, and the `analysisId` and `analysisVersion` when the event is linked to a saved analysis. The ticket detail response carries the same `traceId`. The event sequence covers submission, classification, retrieved evidence, recommendations, confidence, escalation when needed, analyst feedback, and resolution. Analysis events link to the saved request and result snapshots. Audit responses expose outcomes, counts, and scores while omitting ticket text, raw snapshots, evidence excerpts, feedback comments, resolution notes, and credentials. Existing audit records receive trace IDs during migration and retain their original event types.
+
+### MTTR and dashboard analytics (FR-09)
+
+Analytics include only tickets the analyst is authorized to view. Both routes return `dataset`, `isSimulated`, `label`, and `period`. The default `dataset=measured` excludes synthetic tickets and tickets with mock analyses. Select `dataset=demo` for those records, labelled **Simulated demonstration data**. In the seeded database, an analyst in `Demo service desk` can see both demonstration resolution modes.
+
+- Each MTTR cohort returns `{ sampleSize, meanSeconds }`. MTTR uses the actual `resolvedAt` minus `createdAt`. A ticket must be resolved and have a valid, nonnegative recorded duration to contribute. The cohorts use the resolution mode recorded by the analyst. `reductionPercentage` is `(manual mean − assisted mean) / manual mean × 100`. It is `null` when either cohort is empty or manual MTTR is zero. A negative value means the observed assisted mean was higher.
+- `totalTickets`, `openTickets`, `resolvedTickets`, `escalatedTickets`, `categoryDistribution`, and `priorityDistribution` describe tickets created in the selected period. Open includes `open` and `in_progress`. Escalated counts distinct tickets with a recorded review or escalation. Distributions include a `null` bucket for missing labels. `totalTickets` is their sample size.
+- `feedback` reports `sampleSize` and counts for `useful`, `incorrect`, and `unresolved`, filtered by feedback time. `aiLatency` reports `{ sampleSize, averageMs }` using the elapsed request time for successful, validated FastAPI calls, filtered by analysis time. Mock and unmeasured historical latencies contribute no samples. Recommendation time remains a separate timestamp.
+- Date bounds are inclusive `from` and exclusive `to`. MTTR uses the resolution timestamp for filtering. An empty sample has a count of `0` and a `null` mean.
+
+Application errors use `{ error: { code, message } }`. Validation errors may include a `details` array with field messages. The API returns `400` for malformed input, `401` for unauthenticated requests, `403` when a role cannot perform an operation, `404` for missing or inaccessible tickets, and `409` for state conflicts.
 
 ## AI adapter behavior
 

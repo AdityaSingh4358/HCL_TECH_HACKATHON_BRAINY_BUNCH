@@ -1,5 +1,7 @@
 import { ZodError } from 'zod';
-import { TicketConflictError } from '../db/repository.js';
+import {
+  FeedbackAnalysisError, FeedbackTargetError, ResolutionAnalysisError, SubmissionConflictError, TicketConflictError,
+} from '../db/repository.js';
 
 export class HttpError extends Error {
   constructor(status, code, message) {
@@ -27,6 +29,14 @@ export function handleError(error, _request, response, next) {
     error = new HttpError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Unsupported request encoding.');
   } else if (error instanceof TicketConflictError) {
     error = new HttpError(409, 'TICKET_RESOLVED', error.message);
+  } else if (error instanceof SubmissionConflictError) {
+    error = new HttpError(409, 'IDEMPOTENCY_CONFLICT', error.message);
+  } else if (error instanceof FeedbackAnalysisError) {
+    error = new HttpError(404, 'ANALYSIS_NOT_FOUND', 'Analysis not found for this ticket.');
+  } else if (error instanceof FeedbackTargetError) {
+    error = new HttpError(400, 'INVALID_FEEDBACK_TARGET', error.message);
+  } else if (error instanceof ResolutionAnalysisError) {
+    error = new HttpError(400, 'INVALID_RESOLUTION_ANALYSIS', error.message);
   }
 
   if (error instanceof HttpError) {

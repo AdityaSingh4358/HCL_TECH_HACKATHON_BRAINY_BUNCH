@@ -2,7 +2,9 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import Database from 'better-sqlite3';
 
-const migrations = ['001-initial.sql', '002-auth.sql'].map((file) =>
+const migrations = [
+  '001-initial.sql', '002-auth.sql', '003-analysis-workflow.sql', '004-feedback-audit.sql', '005-analysis-latency.sql',
+].map((file) =>
   readFileSync(new URL(`./migrations/${file}`, import.meta.url), 'utf8'));
 
 export function openDatabase(path) {

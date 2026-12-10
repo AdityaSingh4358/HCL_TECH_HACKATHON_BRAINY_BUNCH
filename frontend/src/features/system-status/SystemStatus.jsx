@@ -1,37 +1,27 @@
-import { useEffect, useState } from 'react';
+import { Activity, Database } from 'lucide-react';
+import { Button, Loading, Notice, PageHeading } from '../../components/ui.jsx';
+import { requestApi } from '../../lib/api.js';
+import { useResource } from '../../lib/useResource.js';
+
+const loadReadiness = (signal) => requestApi('/health/ready', { signal });
 
 export default function SystemStatus() {
-  const [status, setStatus] = useState('Checking the Express API and SQLite…');
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function checkReadiness() {
-      try {
-        const response = await fetch('/api/health/ready', { signal: controller.signal });
-        const result = await response.json();
-
-        if (!response.ok || result.status !== 'ready') {
-          setStatus('Express API or SQLite is unavailable.');
-          return;
-        }
-
-        setStatus('Express API and SQLite are ready.');
-      } catch {
-        if (!controller.signal.aborted) {
-          setStatus('Could not reach the Express API.');
-        }
-      }
-    }
-
-    checkReadiness();
-    return () => controller.abort();
-  }, []);
-
+  const health = useResource(loadReadiness);
   return (
-    <section aria-labelledby="status-heading" className="mt-8 rounded-xl border border-slate-800 bg-slate-900 p-5">
-      <h2 id="status-heading" className="font-medium">Application status</h2>
-      <p role="status" className="mt-2 text-sm text-slate-300">{status}</p>
-    </section>
+    <>
+      <PageHeading title="Service status" description="Check the application API and database connection.">
+        <Button variant="secondary" onClick={health.retry} disabled={health.status === 'loading'}>Refresh status</Button>
+      </PageHeading>
+      <section className="surface surface-body" aria-label="Application services">
+        {health.status === 'loading' && <Loading>Checking service readiness…</Loading>}
+        {health.status === 'error' && <Notice title="Service check failed">{health.error.message}</Notice>}
+        {health.status === 'ready' && (
+          <div className="service-list">
+            <div><Activity size={21} aria-hidden="true" /><h2>Express API</h2><span>{health.data.status === 'ready' ? 'Ready' : 'Unavailable'}</span></div>
+            <div><Database size={21} aria-hidden="true" /><h2>SQLite database</h2><span>{health.data.checks?.sqlite === 'ok' ? 'Ready' : 'Unavailable'}</span></div>
+          </div>
+        )}
+      </section>
+    </>
   );
 }
