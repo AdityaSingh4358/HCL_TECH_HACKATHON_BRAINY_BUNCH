@@ -1,5 +1,7 @@
 # ResolveIQ
 
+Built by Brainy Bunch for the HCLTech Future Ready AI Engineer Hackathon.
+
 ResolveIQ is an Intelligent IT Ticket Analysis and Resolution Assistant for the HCLTech Future Ready AI Engineer Hackathon. This initial scaffold runs a React status page, an Express API, and a local SQLite connection. The prototype's broader requirements are listed in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
 ## Local setup
